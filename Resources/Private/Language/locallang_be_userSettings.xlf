@@ -1,15 +1,14 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<xliff version="1.0">
-	<file source-language="en" datatype="plaintext" original="messages" date="2019-11-29T21:51:04Z" product-name="cynewsletter">
-		<header />
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:cy_newsletter/Resources/Private/Language/locallang_be_userSettings.xlf" product-name="cy_newsletter">
+		<header/>
 		<body>
 			<trans-unit id="plugin.name">
-				<source>Newsletter settings</source>cynewsletter
+				<source>Newsletter settings</source>
 			</trans-unit>
 			<trans-unit id="plugin.description">
-				<source>With this plugin the user can change the own newsletter settings.</source>
+				<source>With this plugin logged-in users can change their own newsletter settings.</source>
 			</trans-unit>
-
 		</body>
 	</file>
 </xliff>

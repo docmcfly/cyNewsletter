@@ -1,308 +1,228 @@
 <?php
+
+declare(strict_types=1);
+
 namespace Cylancer\CyNewsletter\Task;
 
-
-use GeorgRinger\News\Domain\Repository\NewsRepository;
-
-use Cylancer\CyNewsletter\Domain\Repository\NewsletterLogRepository;
 use Cylancer\CyNewsletter\Domain\Model\NewsletterLog;
 use Cylancer\CyNewsletter\Domain\Model\UserNewsletterOptions;
 use Cylancer\CyNewsletter\Domain\Repository\FrontendUserRepository;
-
-
-use TYPO3\CMS\Scheduler\Task\AbstractTask;
+use Cylancer\CyNewsletter\Domain\Repository\NewsletterLogRepository;
+use GeorgRinger\News\Domain\Repository\NewsRepository;
 use Psr\Http\Message\ServerRequestFactoryInterface;
 use Symfony\Component\Mime\Address;
+use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Database\ConnectionPool;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Mail\FluidEmail;
 use TYPO3\CMS\Core\Mail\MailerInterface;
+use TYPO3\CMS\Core\Mail\TemplatedEmailFactory;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
-use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\MailUtility;
-use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
-use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Extbase\Mvc\ExtbaseRequestParameters;
-
+use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
+use TYPO3\CMS\Scheduler\Task\AbstractTask;
 
 /**
+ *
  * This file is part of the "cy_newsletter" Extension for TYPO3 CMS.
  *
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- * (c) 2025 C. Gogolin <service@cylancer.net>
+ * (c) 2025-2026 C. Gogolin <service@cylancer.net>
  *
  */
-
 class SendNewsletterTask extends AbstractTask
 {
-
-    public const NEWS_STORAGE_PAGE_ID = 'newsStoragePageId';
-
-    public const FE_USER_PAGE_ID = 'feUserPageId';
-
-    public const LOG_STORAGE_PAGE_ID = 'logStoragePageId';
-
-    public const MAX_CHARACTERS = 'maxCharacters';
-
-    public const NEWS_DISPLAY_PAGE_ID = 'newsDisplayPageUid';
-
-    public const SUBJECT_PREFIX = 'subjectPrefix';
-
-    public const SENDER_NAME = 'senderName';
-
-    public const SITE_IDENTIFIER = 'siteIdentifier';
-
-    public const READ_MORE = 'readMore';
-
     public const NEWS_PUBLIC_OFFSET = 3600;
 
-    public const EXTENSION_NAME = 'CyNewsletter';
-
+    // The names of the properties must not change: tasks of older versions are migrated by the core with them.
+    // The types allow strings, because older tasks stored them in this way.
     public int|string $newsStoragePageId = 0;
 
     public int|string $feUserPageId = 0;
 
     public int|string $logStoragePageId = 0;
 
-    public int|string $maxCharacters = 25;
+    public int|string $maxCharacters = 300;
 
     public int|string $newsDisplayPageUid = 0;
 
     public string $subjectPrefix = '';
 
-    public string $readMore = '';
+    public string $readMore = 'Weiterlesen...';
+
     public string $senderName = '';
 
     public string $siteIdentifier = '';
 
-    private ?FrontendUserRepository $frontendUserRepository = null;
-    private ?NewsRepository $newsRepository = null;
-
-    private ?NewsletterLogRepository $newsletterLogRepository = null;
-
-    private ?PersistenceManager $persistenceManager;
-
-    public function init(): void
-    {
-
-        $this->persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
-
-        $this->frontendUserRepository = GeneralUtility::makeInstance(FrontendUserRepository::class);
-        $this->frontendUserRepository->injectPersistenceManager($this->persistenceManager);
-
-        $querySettings = $this->frontendUserRepository->createQuery()->getQuerySettings();
-        $querySettings->setStoragePageIds([
-            $this->feUserPageId
-        ]);
-        $this->frontendUserRepository->setDefaultQuerySettings($querySettings);
-
-        $this->newsRepository = GeneralUtility::makeInstance(NewsRepository::class);
-        $this->newsRepository->injectPersistenceManager($this->persistenceManager);
-
-        $querySettings = $this->newsRepository->createQuery()->getQuerySettings();
-        $querySettings->setStoragePageIds([
-            $this->newsStoragePageId
-        ]);
-        $this->newsRepository->setDefaultQuerySettings($querySettings);
-
-        $this->newsletterLogRepository = GeneralUtility::makeInstance(NewsletterLogRepository::class);
-        $this->newsletterLogRepository->injectPersistenceManager($this->persistenceManager);
-
-        $querySettings = $this->newsletterLogRepository->createQuery()->getQuerySettings();
-        $querySettings->setStoragePageIds([
-            $this->logStoragePageId
-        ]);
-
-        $this->newsletterLogRepository->setDefaultQuerySettings($querySettings);
+    public function __construct(
+        private readonly FrontendUserRepository $frontendUserRepository,
+        private readonly NewsRepository $newsRepository,
+        private readonly NewsletterLogRepository $newsletterLogRepository,
+        private readonly PersistenceManagerInterface $persistenceManager,
+        private readonly TemplatedEmailFactory $templatedEmailFactory,
+        private readonly MailerInterface $mailer,
+        private readonly SiteFinder $siteFinder,
+        private readonly ServerRequestFactoryInterface $serverRequestFactory,
+        private readonly ConnectionPool $connectionPool
+    ) {
+        parent::__construct();
     }
 
+    private function init(): void
+    {
+        $querySettings = $this->frontendUserRepository->createQuery()->getQuerySettings();
+        $querySettings->setStoragePageIds([(int) $this->feUserPageId]);
+        $this->frontendUserRepository->setDefaultQuerySettings($querySettings);
+
+        $querySettings = $this->newsRepository->createQuery()->getQuerySettings();
+        $querySettings->setStoragePageIds([(int) $this->newsStoragePageId]);
+        $this->newsRepository->setDefaultQuerySettings($querySettings);
+
+        $querySettings = $this->newsletterLogRepository->createQuery()->getQuerySettings();
+        $querySettings->setStoragePageIds([(int) $this->logStoragePageId]);
+        $this->newsletterLogRepository->setDefaultQuerySettings($querySettings);
+    }
 
     public function execute(): bool
     {
         $this->init();
+        $logStoragePageId = (int) $this->logStoragePageId;
+        $newsStoragePageId = (int) $this->newsStoragePageId;
+
         if ($this->newsletterLogRepository->countAll() == 0) {
             foreach ($this->newsRepository->findAll() as $news) {
                 $newletterLog = GeneralUtility::makeInstance(NewsletterLog::class);
-                $newletterLog->setPid($this->logStoragePageId);
+                $newletterLog->setPid($logStoragePageId);
                 $newletterLog->setNews($news);
                 $this->newsletterLogRepository->add($newletterLog);
             }
             $this->persistenceManager->persistAll();
             return true;
-        } else {
-            $nlqb = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('tx_cynewsletter_domain_model_newsletterlog');
-            $nlqb->select('news')
-                ->from('tx_cynewsletter_domain_model_newsletterlog')
-                ->where($nlqb->expr()
-                    ->eq('pid', $this->logStoragePageId));
-            // debug($nlqb->getSQL());
+        }
 
-            $nqb = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('tx_news_domain_model_news');
-            $nqb->select('*')
-                ->from('tx_news_domain_model_news')
-                ->where($nlqb->expr()
-                    ->eq('pid', $this->newsStoragePageId));
-            $sql = $nqb->getSQL() . ' AND `uid` NOT IN ( ' . $nlqb->getSQL() . ' ) ';
-            foreach ($this->newsRepository->createQuery()->statement($sql)->execute() as $n) {
-                $t = time();
-                $plusOneHour = $t - SendNewsletterTask::NEWS_PUBLIC_OFFSET;
+        $nlqb = $this->connectionPool->getQueryBuilderForTable('tx_cynewsletter_domain_model_newsletterlog');
+        $nlqb->select('news')
+            ->from('tx_cynewsletter_domain_model_newsletterlog')
+            ->where($nlqb->expr()->eq('pid', $logStoragePageId));
 
-                if ($n->getDatetime()->getTimestamp() < $plusOneHour && ($n->getArchive() == null || $n->getArchive()->getTimestamp() > $t)) {
-                    $newsletterOptions = $n->getIstopnews() ? [
-                        UserNewsletterOptions::ALL_NEWS,
-                        UserNewsletterOptions::ONLY_IMPORTANT_NEWS
-                    ] : [
-                        UserNewsletterOptions::ALL_NEWS
-                    ];
+        $nqb = $this->connectionPool->getQueryBuilderForTable('tx_news_domain_model_news');
+        $nqb->select('*')
+            ->from('tx_news_domain_model_news')
+            ->where($nqb->expr()->eq('pid', $newsStoragePageId));
+        $sql = $nqb->getSQL() . ' AND `uid` NOT IN ( ' . $nlqb->getSQL() . ' ) ';
 
-                    $subject = $this->get(SendNewsletterTask::SUBJECT_PREFIX) . $n->getTitle();
-                    $uq = $this->frontendUserRepository->createQuery();
-                    foreach ($uq->matching($uq->logicalAnd($uq->in('newsletterSetting', $newsletterOptions), $uq->equals('disable', '0'), $uq->logicalNot($uq->equals('email', ''))))->execute() as $u) {
-                        $fluidEmail = GeneralUtility::makeInstance(FluidEmail::class);
-                        $fluidEmail
-                            ->setRequest($this->createRequest(siteIdentifier: $this->siteIdentifier))
-                            ->to(new Address($u->getEmail(), $u->getName()))
-                            ->from(new Address(MailUtility::getSystemFromAddress(), $this->get(SendNewsletterTask::SENDER_NAME)))
-                            ->subject($subject)
-                            ->format(FluidEmail::FORMAT_BOTH) // send HTML and plaintext mail
-                            ->setTemplate('NewsRememberEmail')
-                            ->assign('user', $u)
-                            ->assign('news', $n)
-                            ->assign('pageUid', $this->newsDisplayPageUid)
-                            ->assign('maxCharacters', $this->maxCharacters)
-                            ->assign('readMore', $this->readMore)
-                        ;
-                        GeneralUtility::makeInstance(MailerInterface::class)->send($fluidEmail);
-                    }
+        $request = $this->createRequest($this->siteIdentifier);
+        foreach ($this->newsRepository->createQuery()->statement($sql)->execute() as $n) {
+            $t = time();
+            $plusOneHour = $t - SendNewsletterTask::NEWS_PUBLIC_OFFSET;
 
-                    $newletterLog = GeneralUtility::makeInstance(NewsletterLog::class);
-                    $newletterLog->setPid($this->logStoragePageId);
-                    $newletterLog->setNews($n);
-                    $this->newsletterLogRepository->add($newletterLog);
+            if ($n->getDatetime()->getTimestamp() < $plusOneHour && ($n->getArchive() == null || $n->getArchive()->getTimestamp() > $t)) {
+                $newsletterOptions = $n->getIstopnews() ? [
+                    UserNewsletterOptions::ALL_NEWS,
+                    UserNewsletterOptions::ONLY_IMPORTANT_NEWS
+                ] : [
+                    UserNewsletterOptions::ALL_NEWS
+                ];
+
+                $subject = $this->subjectPrefix . $n->getTitle();
+                $uq = $this->frontendUserRepository->createQuery();
+                foreach ($uq->matching($uq->logicalAnd($uq->in('newsletterSetting', $newsletterOptions), $uq->equals('disable', '0'), $uq->logicalNot($uq->equals('email', ''))))->execute() as $u) {
+                    $fluidEmail = $this->templatedEmailFactory->createFromRequest($request);
+                    $fluidEmail
+                        ->to(new Address($u->getEmail(), $u->getName()))
+                        ->from(new Address(MailUtility::getSystemFromAddress(), $this->senderName))
+                        ->subject($subject)
+                        ->format(FluidEmail::FORMAT_BOTH) // send HTML and plaintext mail
+                        ->setTemplate('NewsRememberEmail')
+                        ->assign('user', $u)
+                        ->assign('news', $n)
+                        ->assign('pageUid', (int) $this->newsDisplayPageUid)
+                        ->assign('maxCharacters', (int) $this->maxCharacters)
+                        ->assign('readMore', $this->readMore);
+                    $this->mailer->send($fluidEmail);
                 }
+
+                $newletterLog = GeneralUtility::makeInstance(NewsletterLog::class);
+                $newletterLog->setPid($logStoragePageId);
+                $newletterLog->setNews($n);
+                $this->newsletterLogRepository->add($newletterLog);
             }
         }
         $this->persistenceManager->persistAll();
         return true;
     }
 
-    private function createRequest(string $siteIdentifier): ServerRequest
+    private function createRequest(string $siteIdentifier): ServerRequestInterface
     {
-        $serverRequestFactory = GeneralUtility::makeInstance(ServerRequestFactoryInterface::class);
-        $site = GeneralUtility::makeInstance(SiteFinder::class)->getSiteByIdentifier($siteIdentifier);
-        $serverRequest = $serverRequestFactory->createServerRequest('GET', $site->getBase())
+        $site = $this->siteFinder->getSiteByIdentifier($siteIdentifier);
+        return $this->serverRequestFactory->createServerRequest('GET', $site->getBase())
             ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE)
             ->withAttribute('site', $site)
-            ->withAttribute('extbase', GeneralUtility::makeInstance(ExtbaseRequestParameters::class))
-        ;
-        return $serverRequest;
+            ->withAttribute('extbase', GeneralUtility::makeInstance(ExtbaseRequestParameters::class));
     }
 
     public function getAdditionalInformation(): string
     {
-        return 'News page id :' . $this->newsStoragePageId . //
-            ' / feUserPageId: ' . $this->feUserPageId . //
-            ' / logStoragePageId: ' . $this->logStoragePageId . //
-            ' / newsDisplayPageUid: ' . $this->newsDisplayPageUid . //
-            ' / maxCharacters: ' . $this->maxCharacters . //
-            ' / subjectPrefix: ' . $this->subjectPrefix . //
+        return 'News page id :' . $this->newsStoragePageId .
+            ' / feUserPageId: ' . $this->feUserPageId .
+            ' / logStoragePageId: ' . $this->logStoragePageId .
+            ' / newsDisplayPageUid: ' . $this->newsDisplayPageUid .
+            ' / maxCharacters: ' . $this->maxCharacters .
+            ' / subjectPrefix: ' . $this->subjectPrefix .
             ' / senderName: ' . $this->senderName .
-            ' / siteIdentifier: ' . $this->siteIdentifier .
-            '';
-    }
-
-    public function get(int|string $key): mixed
-    {
-        switch ($key) {
-            case SendNewsletterTask::MAX_CHARACTERS:
-                return intval($this->maxCharacters);
-            case SendNewsletterTask::NEWS_STORAGE_PAGE_ID:
-                return intval($this->newsStoragePageId);
-            case SendNewsletterTask::FE_USER_PAGE_ID:
-                return intval($this->feUserPageId);
-            case SendNewsletterTask::LOG_STORAGE_PAGE_ID:
-                return intval($this->logStoragePageId);
-            case SendNewsletterTask::NEWS_DISPLAY_PAGE_ID:
-                return intval($this->newsDisplayPageUid);
-            case SendNewsletterTask::SUBJECT_PREFIX:
-                return $this->subjectPrefix;
-            case SendNewsletterTask::SENDER_NAME:
-                return $this->senderName;
-            case SendNewsletterTask::READ_MORE:
-                return $this->readMore;
-            case SendNewsletterTask::SITE_IDENTIFIER:
-                return $this->siteIdentifier;
-            default:
-                throw new \Exception("Unknown key: $key");
-        }
-    }
-
-    public function set(array $data): void
-    {
-
-        foreach ([ // 
-            SendNewsletterTask::NEWS_STORAGE_PAGE_ID,  // 
-            SendNewsletterTask::FE_USER_PAGE_ID,  // 
-            SendNewsletterTask::LOG_STORAGE_PAGE_ID,  // 
-            SendNewsletterTask::MAX_CHARACTERS,  // 
-            SendNewsletterTask::NEWS_DISPLAY_PAGE_ID,  // 
-            SendNewsletterTask::SUBJECT_PREFIX,  // 
-            SendNewsletterTask::SENDER_NAME,  // 
-            SendNewsletterTask::READ_MORE,  // 
-            SendNewsletterTask::SITE_IDENTIFIER // 
-        ] as $key) {
-
-            $value = $data[$key];
-
-            switch ($key) {
-                case SendNewsletterTask::NEWS_STORAGE_PAGE_ID:
-                    $this->newsStoragePageId = intval($value);
-                    break;
-                case SendNewsletterTask::FE_USER_PAGE_ID:
-                    $this->feUserPageId = intval($value);
-                    break;
-                case SendNewsletterTask::LOG_STORAGE_PAGE_ID:
-                    $this->logStoragePageId = intval($value);
-                    break;
-                case SendNewsletterTask::MAX_CHARACTERS:
-                    $this->maxCharacters = intval($value);
-                    break;
-                case SendNewsletterTask::NEWS_DISPLAY_PAGE_ID:
-                    $this->newsDisplayPageUid = intval($value);
-                    break;
-                case SendNewsletterTask::SUBJECT_PREFIX:
-                    $this->subjectPrefix = $value;
-                    break;
-                case SendNewsletterTask::SENDER_NAME:
-                    $this->senderName = $value;
-                    break;
-                case SendNewsletterTask::READ_MORE:
-                    $this->readMore = $value;
-                    break;
-                case SendNewsletterTask::SITE_IDENTIFIER:
-                    $this->siteIdentifier = $value;
-                    break;
-                default:
-                    throw new \Exception("Unknown key: $key");
-            }
-        }
+            ' / siteIdentifier: ' . $this->siteIdentifier;
     }
 
     /**
-     * 
-     * @deprecated remove if all instances with the correct types are saved.
-     * @return bool
+     * The keys are the columns of the table tx_scheduler_task (see the TCA override of this extension).
      */
-    public function save(): bool
+    public function getTaskParameters(): array
     {
-        $this->newsStoragePageId = intval($this->newsStoragePageId);
-        $this->feUserPageId = intval($this->feUserPageId);
-        $this->logStoragePageId = intval($this->logStoragePageId);
-        $this->maxCharacters = intval($this->maxCharacters);
-        $this->newsDisplayPageUid = intval($this->newsDisplayPageUid);
-        return parent::save();
+        return [
+            'tx_cynewsletter_news_storage_page_id' => (int) $this->newsStoragePageId,
+            'tx_cynewsletter_fe_user_page_id' => (int) $this->feUserPageId,
+            'tx_cynewsletter_log_storage_page_id' => (int) $this->logStoragePageId,
+            'tx_cynewsletter_news_display_page_uid' => (int) $this->newsDisplayPageUid,
+            'tx_cynewsletter_max_characters' => (int) $this->maxCharacters,
+            'tx_cynewsletter_subject_prefix' => $this->subjectPrefix,
+            'tx_cynewsletter_sender_name' => $this->senderName,
+            'tx_cynewsletter_site_identifier' => $this->siteIdentifier,
+            'tx_cynewsletter_read_more' => $this->readMore,
+        ];
     }
 
+    /**
+     * The old names (the properties of the former serialized tasks) are read, too: the core migrates the tasks with them.
+     */
+    public function setTaskParameters(array $parameters): void
+    {
+        $value = static fn (string $old, string $field, mixed $default): mixed
+            => $parameters[$old] ?? $parameters[$field] ?? $default;
+        // The page selector of the form submits "pages_<uid>", the database holds the uid only.
+        $pageUid = static fn (mixed $page): int => (int) str_replace('pages_', '', (string) $page);
+
+        $this->newsStoragePageId = $pageUid($value('newsStoragePageId', 'tx_cynewsletter_news_storage_page_id', 0));
+        $this->feUserPageId = $pageUid($value('feUserPageId', 'tx_cynewsletter_fe_user_page_id', 0));
+        $this->logStoragePageId = $pageUid($value('logStoragePageId', 'tx_cynewsletter_log_storage_page_id', 0));
+        $this->newsDisplayPageUid = $pageUid($value('newsDisplayPageUid', 'tx_cynewsletter_news_display_page_uid', 0));
+        $this->maxCharacters = (int) $value('maxCharacters', 'tx_cynewsletter_max_characters', 300);
+        $this->subjectPrefix = (string) $value('subjectPrefix', 'tx_cynewsletter_subject_prefix', '');
+        $this->senderName = (string) $value('senderName', 'tx_cynewsletter_sender_name', '');
+        $this->siteIdentifier = (string) $value('siteIdentifier', 'tx_cynewsletter_site_identifier', '');
+        $this->readMore = (string) $value('readMore', 'tx_cynewsletter_read_more', 'Weiterlesen...');
+    }
+
+    /**
+     * Items of the site selection in the task form (itemsProcFunc).
+     */
+    public function populateSites(array &$params): void
+    {
+        foreach (GeneralUtility::makeInstance(SiteFinder::class)->getAllSites() as $site) {
+            $params['items'][] = ['label' => $site->getIdentifier(), 'value' => $site->getIdentifier()];
+        }
+    }
 }

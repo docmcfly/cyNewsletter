@@ -1,56 +1,44 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<xliff version="1.0">
-	<file source-language="en" datatype="plaintext" original="messages" date="2020-03-12T08:01:36Z" product-name="cynewsletter">
-		<header />
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+	<file target-language="de" source-language="en" datatype="plaintext" original="EXT:cy_newsletter/Resources/Private/Language/locallang.xlf" product-name="cy_newsletter">
+		<header/>
 		<body>
-
-			<!-- user settings -->
 			<trans-unit id="userSettings.form.newsletterSettings">
 				<source>Newsletter settings:</source>
-				<target state="tanslated">Newsletter-Einstellungen:</target>
+				<target state="translated">Newsletter-Einstellungen:</target>
 			</trans-unit>
 			<trans-unit id="userSettings.form.submit">
 				<source>Save</source>
-				<target state="tanslated">Speichern</target>
+				<target state="translated">Speichern</target>
 			</trans-unit>
-
-			<!-- Newsletter options -->
 			<trans-unit id="userSettings.form.newsletterOption.disabled">
 				<source>Disabled</source>
-				<target state="tanslated">Abgeschaltet</target>
+				<target state="translated">Deaktiviert</target>
 			</trans-unit>
 			<trans-unit id="userSettings.form.newsletterOption.onlyImportantNews">
 				<source>Only important news</source>
-				<target state="tanslated">Nur als wichtig markierte Nachrichten</target>
+				<target state="translated">Nur als wichtig markierte Nachrichten</target>
 			</trans-unit>
 			<trans-unit id="userSettings.form.newsletterOption.allNews">
 				<source>All news</source>
-				<target state="tanslated">Alle Nachrichten</target>
+				<target state="translated">Alle Nachrichten</target>
 			</trans-unit>
-
-
-			<!-- user settings - info -->
 			<trans-unit id="userSettings.form.info.savingSuccessful">
-				<source>The values are save successful. </source>
-				<target state="tanslated">Einstellungen erfolgreich abgespeichert.</target>
+				<source>The settings have been saved.</source>
+				<target state="translated">Die Einstellungen wurden gespeichert.</target>
 			</trans-unit>
-
-			<!-- user settings - errors -->
 			<trans-unit id="userSettings.form.error.notLogged">
-				<source>You are not logged.</source>
-				<target state="tanslated">Sie sind nicht eingeloggt.</target>
+				<source>You are not logged in.</source>
+				<target state="translated">Sie sind nicht eingeloggt.</target>
 			</trans-unit>
 			<trans-unit id="userSettings.form.error.onlyCurrentUserIsEditable">
-				<source>Only the current logged user is editable.</source>
-				<target state="tanslated">Sie können nur den Nutzer bearbeiten, der auch eingeloggt ist.</target>
+				<source>Only the logged-in user can be edited.</source>
+				<target state="translated">Es kann nur die angemeldete Person bearbeitet werden.</target>
 			</trans-unit>
 			<trans-unit id="userSettings.form.error.invalidNewsletterSetting">
 				<source>The newsletter setting is invalid.</source>
-				<target state="tanslated">Die Newsletter-Einstellung ist ungültig.</target>
+				<target state="translated">Die Newsletter-Einstellung ist ungültig.</target>
 			</trans-unit>
-
-	
-
 		</body>
 	</file>
 </xliff>

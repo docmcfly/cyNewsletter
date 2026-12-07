@@ -1,110 +1,68 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<xliff version="1.0">
-	<file source-language="en" datatype="plaintext" original="messages" date="2019-11-29T21:51:04Z" product-name="cynewsletter">
-		<header />
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+	<file target-language="de" source-language="en" datatype="plaintext" original="EXT:cy_newsletter/Resources/Private/Language/locallang_task_sendNewsLetter.xlf" product-name="cy_newsletter">
+		<header/>
 		<body>
 			<trans-unit id="task.sendNewsletter.title">
 				<source>Send a newsletter</source>
-				<target state="tanslated">Sendet einen Newsletter</target>
+				<target state="translated">Sendet einen Newsletter</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.description">
 				<source>Send a reminder email if a new news is posted.</source>
-				<target state="tanslated">Sendet eine Erinnerungsmail, wenn eine neue Nachricht veröffentlicht wurde.</target>
+				<target state="translated">Sendet eine Erinnerungsmail, wenn eine neue Nachricht veröffentlicht wurde.</target>
 			</trans-unit>
-			
-				
+			<trans-unit id="task.sendNewsletter.tab.newsletter">
+				<source>Newsletter</source>
+				<target state="translated">Newsletter</target>
+			</trans-unit>
 			<trans-unit id="task.sendNewsletter.newsStoragePageId">
-				<source>Page id of the news storage</source>
-				<target state="tanslated">Page Id der Nachrichtenablage</target>
+				<source>News folder</source>
+				<target state="translated">News-Ordner</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.feUserPageId">
-				<source>Page id of the frontend users</source>
-				<target state="tanslated">Page Id der Webseitennutzer</target>
+				<source>Folder with the frontend user accounts</source>
+				<target state="translated">Ordner mit den Frontend-Benutzerkonten</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.newsDisplayPageUid">
-				<source>Url the detail news show</source>
-				<target state="tanslated">Seite, wo die News angezeigt werden</target>
+				<source>Page of the news detail view</source>
+				<target state="translated">Seite der News-Detailansicht</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.logStoragePageId">
-				<source>Storage of the newsletter log</source>
-				<target state="tanslated">Hier werden die Log-Einträge hinterlegt.</target>
+				<source>Folder for the newsletter log</source>
+				<target state="translated">Ordner für das Newsletter-Protokoll</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.maxCharacters">
-				<source>Limitation of the characters in the news reminder email</source>
-				<target state="tanslated">Wie viele Zeichen sollen in der Erinnerungsmail von der Neuigkeit angezeigt werden?</target>
+				<source>Maximum number of characters of the news text in the email</source>
+				<target state="translated">Maximale Zeichenzahl des News-Textauszugs in der E-Mail</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.subjectPrefix">
 				<source>Subject prefix</source>
-				<target state="tanslated">Betreff-Prefix</target>
+				<target state="translated">Betreff-Präfix</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.senderName">
 				<source>Sender name</source>
-				<target state="tanslated">Sendername</target>
+				<target state="translated">Absendername</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.readMore">
-				<source>Link text for the "Read more..." link in the newsletter email</source>
-				<target state="tanslated">Link-Text für den "Weiterlesen..." in der Newletter-E-Mail</target>
-			</trans-unit>
-			<trans-unit id="task.sendNewsletter.readMore.default">
-				<source>Read more...</source>
-				<target state="tanslated">Weiterlesen...</target>
+				<source>Text of the "Read more" link in the email</source>
+				<target state="translated">Text des „Weiterlesen“-Links in der E-Mail</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.siteIdentifier">
-				<source>Site identifier</source>
-				<target state="tanslated">Site Identifier (Eindeutige Kennung)</target>
-			</trans-unit>
-
-			<trans-unit id="task.sendNewsletter.error.invalid.newsStoragePageId">
-				<source>Invalid news storoage page id.</source>
-				<target state="tanslated">Ungültige News-Speicher-Seiten-Id.</target>
-			</trans-unit>
-			<trans-unit id="task.sendNewsletter.error.invalid.feUserPageId">
-				<source>Invalid frontend user page id.</source>
-				<target state="tanslated">Ungültige Webseitennutzer-Seiten-Id.</target>
-			</trans-unit>
-			<trans-unit id="task.sendNewsletter.error.invalid.logStoragePageId">
-				<source>Invalid log stroage page id.</source>
-				<target state="tanslated">Ungültige Log-Speicher-Seiten-Id.</target>
-			</trans-unit>
-			<trans-unit id="task.sendNewsletter.error.invalid.newsDisplayPageUid">
-				<source>Page ID of the page on which the detailed view of the message is displayed.</source>
-				<target state="tanslated">Seiten-ID der Seite, auf der die Detailansicht der Nachricht angezeigt wird.</target>
-			</trans-unit>
-			<trans-unit id="task.sendNewsletter.error.invalid.maxCharacters">
-				<source>The limitation of the characters in the news reminder email is invalid.</source>
-				<target state="tanslated">Zeichenanzahl in der Erinnerungsmail ist ungültig.</target>
-			</trans-unit>
-			<trans-unit id="task.sendNewsletter.error.required.siteIdentifier">
-				<source>Site identifier is required.</source>
-				<target state="tanslated">Der Site identifier ist verpflichtend.</target>
-			</trans-unit>
-			<trans-unit id="task.sendNewsletter.error.required.readMore">
-				<source>The "read more" text is required.</source>
-				<target state="tanslated">Der "Weiterlesen"-Text ist verpflichtend.</target>
-			</trans-unit>
-			<trans-unit id="task.sendNewsletter.error.siteNotFound.siteIdentifier">
-				<source>Site with specified identifier not found.</source>
-				<target state="tanslated">Site mit dem angebebenen identifier wurde nicht gefunden.</target>
-			</trans-unit>
-			
-			<trans-unit id="task.sendNewsletter.rememberEmail.subject">
-				<source>Newletter: </source>
-				<target state="tanslated">Newsletter:</target>
+				<source>Site (used for the links in the email)</source>
+				<target state="translated">Site (für die Links in der E-Mail)</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.rememberEmail.salutation">
 				<source>Hello %s,</source>
-				<target state="tanslated">Guten Tag %s,</target>
+				<target state="translated">Guten Tag %s,</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.rememberEmail.teaser">
-				<source>a new news is public:</source>
-				<target state="tanslated">es wurde eine neue Neuigkeit veröffentlicht:</target>
+				<source>a new news item has been published. Here are the first words:</source>
+				<target state="translated">es wurde eine neue Nachricht veröffentlicht. Hier die ersten Worte:</target>
 			</trans-unit>
 			<trans-unit id="task.sendNewsletter.rememberEmail.subscriptInfo">
 				<source>Hint: You can change the newsletter settings in your personal profile.</source>
-				<target state="tanslated">Hinweis: Im persönlichen Profil kann man die Einstellungen zu diesem Newsletter verändert.</target>
+				<target state="translated">Hinweis: Die Newsletter-Einstellungen lassen sich im persönlichen Profil ändern.</target>
 			</trans-unit>
-
-			
 		</body>
 	</file>
 </xliff>

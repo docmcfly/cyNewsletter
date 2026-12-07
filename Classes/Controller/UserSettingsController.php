@@ -1,7 +1,6 @@
 <?php
 namespace Cylancer\CyNewsletter\Controller;
 
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use Cylancer\CyNewsletter\Domain\Model\UserNewsletterOptions;
 use TYPO3\CMS\Extbase\Http\ForwardResponse;
@@ -13,13 +12,14 @@ use Cylancer\CyNewsletter\Service\FrontendUserService;
 use Psr\Http\Message\ResponseInterface;
 
 /**
+ *
  * This file is part of the "cy_newsletter" Extension for TYPO3 CMS.
  *
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- * (c) 2025 C. Gogolin <service@cylancer.net>
- * 
+ * (c) 2025-2026 C. Gogolin <service@cylancer.net>
+ *
  */
 class UserSettingsController extends ActionController
 {
@@ -49,13 +49,13 @@ class UserSettingsController extends ActionController
     }
 
 
-    public function saveAction(FrontendUser $currentUser = null): ResponseInterface
+    public function saveAction(?FrontendUser $currentUser = null): ResponseInterface
     {
         /** @var ValidationResults $validationResults **/
         $validationResults = $this->getValidationResults();
 
         if ($currentUser == null) {
-            return GeneralUtility::makeInstance(ForwardResponse::class, 'show');
+            return new ForwardResponse('show');
         } else if ($this->frontendUserService->isLogged()) {
             if ($this->frontendUserService->getCurrentUserUid() != $currentUser->getUid()) {
                 $validationResults->addError('onlyCurrentUserIsEditable');
@@ -72,7 +72,7 @@ class UserSettingsController extends ActionController
             $this->frontendUserRepository->update($currentUser);
             $validationResults->addInfo('savingSuccessful');
         }
-        return GeneralUtility::makeInstance(ForwardResponse::class, 'save')->withArguments([
+        return (new ForwardResponse('show'))->withArguments([
             UserSettingsController::VALIDATIOPN_RESULTS => $validationResults
         ]);
     }
