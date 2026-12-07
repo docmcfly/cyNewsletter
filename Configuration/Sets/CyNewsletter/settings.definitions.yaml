@@ -1,0 +1,16 @@
+categories:
+  cyNewsletter: ~
+
+settings:
+  cyNewsletter.view.templateRootPath:
+    default: ''
+    type: string
+    category: cyNewsletter
+  cyNewsletter.view.partialRootPath:
+    default: ''
+    type: string
+    category: cyNewsletter
+  cyNewsletter.view.layoutRootPath:
+    default: ''
+    type: string
+    category: cyNewsletter

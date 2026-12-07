@@ -1,15 +1,9 @@
-<!DOCTYPE html PUBLIC "-//WC//DTD XHTML . Strict//EN"
-	"http://www.w.org/TR/xhtml/DTD/xhtml-strict.dtd">
-<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true" xmlns="http://www.w.org//xhtml" xml:lang="en" lang="en">
-<head>
-<meta http-equiv="content-type" content="text/html;charset=utf-8" />
-</head>
-<body>
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
 	<f:layout name="Default" />
 	<f:section name="main">
 		<f:asset.css identifier="tx_cynewsletter_custom.css" href="EXT:cy_newsletter/Resources/Public/Css/tx_cynewsletter_custom.css" />
 		<div class="card profile">
-			<f:render partial="validationResults" arguments="{prefix:'userSettings.form', validationResults: validationResults}" />
+			<f:render partial="ValidationResults" arguments="{prefix: 'userSettings.form', validationResults: validationResults}" />
 			<f:security.ifAuthenticated>
 				<f:then>
 					<f:render section="authenticated" arguments="{_all}" />
@@ -21,22 +15,22 @@
 		</div>
 	</f:section>
 	<f:section name="authenticated">
-		<f:form action="save" object="{currentUser}" class="form" name="currentUser" enctype="multipart/form-data">
+		<f:form action="save" object="{currentUser}" class="form" name="currentUser">
 			<div class="card-body">
 				<div class="card-text">
 					<div class="form">
-						<label for="newsletterSetting"> <f:translate key="userSettings.form.newsletterSettings" />
+						<label for="newsletterSetting" class="{f:if(condition: validationResults.hasErrors, then: 'error')}">
+							<f:translate key="userSettings.form.newsletterSettings" />
 						</label>
-						<f:form.select  class="form-select" property="newsletterSetting" options="{newsletterOptions}" />
+						<f:form.select id="newsletterSetting" class="form-select" property="newsletterSetting" options="{newsletterOptions}" />
 					</div>
 				</div>
 				<div class="form mt-3">
-					<f:form.submit class="btn btn-primary btn-lg" disabled="{existsErrors}" value="{f:translate(key: 'userSettings.form.submit')}" />
+					<f:form.submit class="btn btn-primary btn-lg" value="{f:translate(key: 'userSettings.form.submit')}" />
 				</div>
 			</div>
 		</f:form>
 	</f:section>
 	<f:section name="nonauthenticated">
 	</f:section>
-</body>
 </html>

@@ -1,18 +1,14 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<xliff version="1.0">
-	<file source-language="en" datatype="plaintext" original="messages" date="2020-03-12T08:01:36Z" product-name="cynewsletter">
-		<header />
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:cy_newsletter/Resources/Private/Language/locallang.xlf" product-name="cy_newsletter">
+		<header/>
 		<body>
-
-			<!-- user settings -->
 			<trans-unit id="userSettings.form.newsletterSettings">
 				<source>Newsletter settings:</source>
 			</trans-unit>
 			<trans-unit id="userSettings.form.submit">
 				<source>Save</source>
 			</trans-unit>
-
-			<!-- Newsletter options -->
 			<trans-unit id="userSettings.form.newsletterOption.disabled">
 				<source>Disabled</source>
 			</trans-unit>
@@ -22,26 +18,18 @@
 			<trans-unit id="userSettings.form.newsletterOption.allNews">
 				<source>All news</source>
 			</trans-unit>
-
-
-			<!-- user settings - info -->
 			<trans-unit id="userSettings.form.info.savingSuccessful">
-				<source>The values are save successful. </source>
+				<source>The settings have been saved.</source>
 			</trans-unit>
-
-			<!-- user settings - errors -->
 			<trans-unit id="userSettings.form.error.notLogged">
-				<source>You are not logged.</source>
+				<source>You are not logged in.</source>
 			</trans-unit>
 			<trans-unit id="userSettings.form.error.onlyCurrentUserIsEditable">
-				<source>Only the current logged user is editable.</source>
+				<source>Only the logged-in user can be edited.</source>
 			</trans-unit>
 			<trans-unit id="userSettings.form.error.invalidNewsletterSetting">
 				<source>The newsletter setting is invalid.</source>
 			</trans-unit>
-
-
-
 		</body>
 	</file>
 </xliff>
